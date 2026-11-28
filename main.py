@@ -343,4 +343,15 @@ def update_order_status(
     order.status = payload.status
     db.commit()
     db.refresh(order)
-    menu = db.query(KitchenMenu
+    menu = db.query(KitchenMenu).filter(KitchenMenu.id == order.menu_id).first()
+
+    return OrderResponse(
+        id=order.id,
+        menu_id=order.menu_id,
+        menu_title=menu.title if menu else None,
+        customer_name=order.customer_name,
+        servings=order.servings,
+        note=order.note,
+        status=order.status,
+        created_at=order.created_at,
+    )
