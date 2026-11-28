@@ -126,10 +126,7 @@ def list_menus(
 ):
     query = db.query(KitchenMenu).filter(KitchenMenu.owner_id == current_user.id)
     if status_filter:
-        query = query.filter(KitchenMenu.status == status_filter)
-    if search:
-        query = query.filter(KitchenMenu.title.ilike(f"%{search.strip()}%"))
-    return query.order_by(KitchenMenu.id.desc()).all()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Stok tidak cukup. Tersedia {menu.target_servings} porsi.",)
 
 
 @app.post("/menus", response_model=MenuResponse, status_code=status.HTTP_201_CREATED)
