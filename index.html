@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9576 Food</title>
+  <style>
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface-alt: #fafaf9;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success-soft: #dcfce7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+    .brand span { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; }
+
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-outline { background: var(--surface); color: #44403c; border-color: #d6d3d1; }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-danger-ghost { background: transparent; color: var(--danger); border-color: #fecaca; }
+    .btn-danger-ghost:hover { background: var(--danger-soft); }
+
+    .auth-wrapper {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .main-wrap { max-width: 900px; margin: 28px auto; padding: 0 20px; }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-head h2 { margin: 0; font-size: 1.25rem; }
+    .page-head p { margin: 4px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+
+    .card, .panel, .form-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .card { padding: 20px; margin-bottom: 20px; }
+    .form-drawer { padding: 20px; margin-bottom: 18px; }
+    .panel { overflow: hidden; margin-bottom: 20px; }
+
+    .menu-poster-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .menu-poster-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #44403c; margin-bottom: 6px; }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d6d3d1;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .menu-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
+
+    .alert {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert-error { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: var(--success-soft); color: #166534; border: 1px solid #bbf7d0; }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 13px 16px; font-size: 0.9rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .badge-avail {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .badge-new {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .ingredient-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.83rem; padding: 4px 0; }
+    .ingredient-done { text-decoration: line-through; color: var(--text-muted); }
+    .add-ingredient-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      9576 Food <span id="mode-label">/ Pelanggan</span>
+    </div>
+    <div class="nav-actions">
+      <a href="#" id="link-customer" class="btn btn-outline btn-sm" style="display:none;">Menu Pelanggan</a>
+      <a href="#staff" id="link-staff" class="btn btn-outline btn-sm">Portal Staf</a>
+      <button type="button" id="btn-logout" class="btn btn-danger-ghost btn-sm" style="display:none;">Keluar</button>
+    </div>
+  </header>
+
+  <!-- HALAMAN PELANGGAN -->
+  <main id="customer-section" class="main-wrap">
+    <div class="page-head">
+      <div>
+        <h2>Daftar Menu 9576 Food</h2>
+        <p>Pilih menu yang tersedia dan kirim pesanan langsung ke dapur.</p>
+      </div>
+    </div>
+
+    <div class="menu-poster-wrap">
+      <img src="daftar_menu.jpg" alt="Ilustrasi Daftar Menu 9576 Food" onerror="this.parentElement.style.display='none';" />
+    </div>
+
+    <div id="cust-error" class="alert alert-error"></div>
+    <div id="cust-success" class="alert alert-success"></div>
+
+    <div id="public-menu-grid" class="menu-grid"></div>
+
+    <div class="card">
+      <h3 style="margin:0 0 14px; font-size:1rem;">Buat Pesanan</h3>
+      <form id="order-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="order-menu">Menu</label>
+            <select id="order-menu"></select>
+          </div>
+          <div class="field">
+            <label for="order-customer">Nama Anda</label>
+            <input type="text" id="order-customer" placeholder="Contoh: Raka" required />
+          </div>
+          <div class="field">
+            <label for="order-servings">Jumlah Porsi</label>
+            <input type="number" id="order-servings" min="1" max="50" value="1" required />
+          </div>
+          <div class="field">
+            <label for="order-note">Catatan (opsional)</label>
+            <input type="text" id="order-note" placeholder="Contoh: pedas sedang" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Pesan Sekarang</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div style="padding:14px 16px; border-bottom:1px solid var(--border); font-weight:700; font-size:0.95rem;">
+        Status Pesanan
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pemesan</th>
+            <th>Menu</th>
+            <th>Porsi</th>
+            <th>Catatan</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="orders-table-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- LOGIN STAF (#staff) -->
+  <div id="staff-login-section" class="auth-wrapper" style="display:none;">
+    <div class="auth-card">
+      <h2 style="margin:0 0 6px; font-size:1.25rem;">Login Staf</h2>
+      <p style="margin:0 0 18px; font-size:0.85rem; color:var(--text-muted);">Masuk menggunakan akun staf 9576 Food.</p>
+
+      <div id="login-error" class="alert alert-error"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="email">Email Staf</label>
+          <input type="email" id="email" placeholder="staff@9576food.com" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD STAF (#staff + token) -->
+  <main id="staff-dashboard" class="main-wrap" style="display:none;">
+    <div class="page-head">
+      <div>
+        <h2>Operasional Dapur — 9576 Food</h2>
+        <p>Pantau pesanan masuk (pemesan & menu), kelola menu, serta status bahan.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="btn-refresh" class="btn btn-outline">Refresh</button>
+        <button type="button" id="show-add-btn" class="btn btn-primary">+ Menu Baru</button>
+      </div>
+    </div>
+
+    <div id="staff-error" class="alert alert-error"></div>
+
+    <div class="panel">
+      <div style="padding:14px 16px; border-bottom:1px solid var(--border); font-weight:700; font-size:0.95rem;">
+        Antrean Pesanan Masuk
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pemesan</th>
+            <th>Menu Dipesan</th>
+            <th>Porsi</th>
+            <th>Catatan</th>
+            <th style="width:140px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="staff-orders-body"></tbody>
+      </table>
+    </div>
+
+    <div id="form-container" class="form-drawer" style="display:none;">
+      <h3 style="margin:0 0 12px; font-size:1rem;">Tambah Menu Baru</h3>
+      <form id="menu-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="menu-title">Judul Menu</label>
+            <input type="text" id="menu-title" placeholder="Contoh: Nasi Goreng Kampung" required />
+          </div>
+          <div class="field">
+            <label for="menu-servings">Porsi Tersedia</label>
+            <input type="number" id="menu-servings" min="1" max="200" value="2" required />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary">Simpan Menu</button>
+          <button type="button" id="cancel-btn" class="btn btn-outline">Batal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div style="padding:14px 16px; border-bottom:1px solid var(--border); font-weight:700; font-size:0.95rem;">
+        Daftar Menu & Bahan
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Menu & Bahan</th>
+            <th style="width:110px;">Tersedia</th>
+            <th style="width:130px;">Status</th>
+            <th style="width:90px; text-align:right;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="staff-menu-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const TOKEN_KEY = "food9576_token";
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY);
+    }
+
+    function setAlert(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg || "";
+      el.style.display = msg ? "block" : "none";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderRoute() {
+      const isStaffRoute = window.location.hash === "#staff";
+      const hasToken = Boolean(getToken());
+
+      document.getElementById("customer-section").style.display = isStaffRoute ? "none" : "block";
+      document.getElementById("staff-login-section").style.display = (isStaffRoute && !hasToken) ? "flex" : "none";
+      document.getElementById("staff-dashboard").style.display = (isStaffRoute && hasToken) ? "block" : "none";
+
+      document.getElementById("link-customer").style.display = isStaffRoute ? "inline-flex" : "none";
+      document.getElementById("link-staff").style.display = isStaffRoute ? "none" : "inline-flex";
+      document.getElementById("btn-logout").style.display = (isStaffRoute && hasToken) ? "inline-flex" : "none";
+      document.getElementById("mode-label").textContent = isStaffRoute ? "/ Staf" : "/ Pelanggan";
+
+      if (isStaffRoute && hasToken) {
+        refreshStaff();
+      } else if (!isStaffRoute) {
+        loadCustomerView();
+      }
+    }
+
+    window.addEventListener("hashchange", renderRoute);
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      renderRoute();
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setAlert("login-error", "");
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return setAlert("login-error", data.detail || "Email atau password salah.");
+
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        document.getElementById("password").value = "";
+        renderRoute();
+      } catch {
+        setAlert("login-error", "Server API tidak merespons.");
+      }
+    });
+
+    async function loadCustomerView() {
+      setAlert("cust-error", "");
+      try {
+        const res = await fetch(`${API_URL}/public/menus`);
+        const menus = res.ok ? await res.json() : [];
+        renderPublicMenus(menus);
+      } catch {
+        setAlert("cust-error", "Gagal memuat menu. Pastikan server backend berjalan.");
+      }
+
+      try {
+        const resOrders = await fetch(`${API_URL}/orders`);
+        const orders = resOrders.ok ? await resOrders.json() : [];
+        renderOrders(orders);
+      } catch {}
+    }
+
+    function renderPublicMenus(menus) {
+      const grid = document.getElementById("public-menu-grid");
+      const select = document.getElementById("order-menu");
+
+      // [FIX BUG 2 - KAMU]: Simpan pilihan menu yang sedang dipilih sebelum polling me-render ulang
+      const previousSelected = select.value;
+
+      if (!menus.length) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada menu tersedia saat ini.</div>`;
+        select.innerHTML = `<option value="">-- Tidak ada menu --</option>`;
+        return;
+      }
+
+      grid.innerHTML = menus.map(m => {
+        const availText = m.target_servings > 0 ? `Tersedia ${m.target_servings} porsi` : "Habis";
+        return `
+          <div class="menu-card">
+            <div>
+              <strong>${escapeHtml(m.title)}</strong>
+              <div class="menu-meta">
+                <span class="badge badge-avail">${availText}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectMenuForOrder(${m.id})">Pilih Menu</button>
+          </div>
+        `;
+      }).join("");
+
+      select.innerHTML = menus
+        .map(m => `<option value="${m.id}">${escapeHtml(m.title)} — Tersedia ${m.target_servings} porsi</option>`)
+        .join("");
+
+      // [FIX BUG 2 - KAMU]: Kembalikan pilihan menu jika menunya masih ada di daftar
+      if (previousSelected && menus.some(m => String(m.id) === previousSelected)) {
+        select.value = previousSelected;
+      }
+    }
+
+    window.selectMenuForOrder = function(menuId) {
+      document.getElementById("order-menu").value = String(menuId);
+      document.getElementById("order-customer").focus();
+    };
+
+    document.getElementById("order-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setAlert("cust-error", "");
+      setAlert("cust-success", "");
+
+      const menu_id = Number(document.getElementById("order-menu").value);
+      const customer_name = document.getElementById("order-customer").value.trim();
+      const servings = Number(document.getElementById("order-servings").value);
+      const note = document.getElementById("order-note").value.trim();
+
+      if (!menu_id) return setAlert("cust-error", "Pilih menu terlebih dahulu.");
+
+      try {
+        const res = await fetch(`${API_URL}/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ menu_id, customer_name, servings, note })
+        });
+        const data = await res.json();
+        if (!res.ok) return setAlert("cust-error", data.detail || "Gagal mengirim pesanan.");
+
+        setAlert("cust-success", `Pesanan atas nama "${data.customer_name}" (${data.servings} porsi) berhasil dikirim.`);
+        document.getElementById("order-customer").value = "";
+        document.getElementById("order-note").value = "";
+        loadCustomerView();
+      } catch {
+        setAlert("cust-error", "Tidak dapat terhubung ke server.");
+      }
+    });
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById("orders-table-body");
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada pesanan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${escapeHtml(o.customer_name)}</strong></td>
+          <td>${escapeHtml(o.menu_title || `Menu #${o.menu_id}`)}</td>
+          <td>${o.servings}</td>
+          <td>${escapeHtml(o.note || "-")}</td>
+          <td><span class="badge">${escapeHtml(o.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function refreshStaff() {
+      if (!getToken()) return;
+      await Promise.all([fetchStaffOrders(), fetchStaffMenus()]);
+    }
+
+    document.getElementById("btn-refresh").addEventListener("click", refreshStaff);
+
+    async function fetchStaffOrders() {
+      try {
+        const res = await fetch(`${API_URL}/orders`);
+        const orders = res.ok ? await res.json() : [];
+        const tbody = document.getElementById("staff-orders-body");
+        if (!orders.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada pesanan masuk.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = orders.map(o => `
+          <tr>
+            <td>
+              <strong>${escapeHtml(o.customer_name)}</strong>
+              ${o.status === "pending" ? `<span class="badge-new">BARU</span>` : ""}
+            </td>
+            <td><strong>${escapeHtml(o.menu_title || `Menu #${o.menu_id}`)}</strong></td>
+            <td>${o.servings} porsi</td>
+            <td>${escapeHtml(o.note || "-")}</td>
+            <td>
+              <select style="padding:5px 8px;font-size:0.82rem;" onchange="updateOrderStatus(${o.id}, this.value)">
+                <option value="pending" ${o.status === "pending" ? "selected" : ""}>pending</option>
+                <option value="cooking" ${o.status === "cooking" ? "selected" : ""}>cooking</option>
+                <option value="ready" ${o.status === "ready" ? "selected" : ""}>ready</option>
+                <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>cancelled</option>
+              </select>
+            </td>
+          </tr>
+        `).join("");
+      } catch {}
+    }
+
+    window.updateOrderStatus = async function(orderId, status) {
+      setAlert("staff-error", "");
+      const res = await fetch(`${API_URL}/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setAlert("staff-error", data.detail || "Gagal mengubah status pesanan.");
+      }
+      fetchStaffOrders();
+    };
+
+    async function fetchStaffMenus() {
+      const tbody = document.getElementById("staff-menu-body");
+      setAlert("staff-error", "");
+      try {
+        const res = await fetch(`${API_URL}/menus`, {
+          headers: { "Authorization": `Bearer ${getToken()}` }
+        });
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          return renderRoute();
+        }
+        const menus = await res.json();
+        if (!menus.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada menu. Klik "+ Menu Baru".</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = menus.map(menu => {
+          const itemsHtml = (menu.items || []).map(it => `
+            <div class="ingredient-item">
+              <span class="${it.is_prepared ? "ingredient-done" : ""}">• ${escapeHtml(it.name)} (${it.quantity} ${escapeHtml(it.unit)})</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleItem(${menu.id}, ${it.id})">${it.is_prepared ? "Batal" : "Siap"}</button>
+            </div>
+          `).join("");
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(menu.title)}</strong>
+                <div style="margin-top:8px;">
+                  ${itemsHtml || '<div style="font-size:0.8rem;color:var(--text-muted);">Belum ada bahan</div>'}
+                  <div class="add-ingredient-row">
+                    <input type="text" id="ing-name-${menu.id}" placeholder="Bahan" style="flex:2;min-width:95px;padding:6px 8px;font-size:0.82rem;" />
+                    <input type="number" step="any" id="ing-qty-${menu.id}" placeholder="Jml" style="width:68px;padding:6px 8px;font-size:0.82rem;" />
+                    <input type="text" id="ing-unit-${menu.id}" placeholder="Satuan" style="width:76px;padding:6px 8px;font-size:0.82rem;" />
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addIngredient(${menu.id})">+ Bahan</button>
+                  </div>
+                </div>
+              </td>
+              <td><strong>${menu.target_servings}</strong> porsi</td>
+              <td>
+                <select style="padding:5px 8px;font-size:0.82rem;" onchange="updateStatus(${menu.id}, this.value)">
+                  <option value="draft" ${menu.status === "draft" ? "selected" : ""}>draft</option>
+                  <option value="active" ${menu.status === "active" ? "selected" : ""}>active</option>
+                  <option value="completed" ${menu.status === "completed" ? "selected" : ""}>completed</option>
+                  <option value="archived" ${menu.status === "archived" ? "selected" : ""}>archived</option>
+                </select>
+              </td>
+              <td style="text-align:right;">
+                <button type="button" class="btn btn-danger-ghost btn-sm" onclick="deleteMenu(${menu.id})">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch {
+        setAlert("staff-error", "Gagal memuat menu staf.");
+      }
+    }
+
+    document.getElementById("show-add-btn").addEventListener("click", () => {
+      document.getElementById("form-container").style.display = "block";
+    });
+
+    document.getElementById("cancel-btn").addEventListener("click", () => {
+      document.getElementById("form-container").style.display = "none";
+    });
+
+    document.getElementById("menu-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setAlert("staff-error", "");
+      const title = document.getElementById("menu-title").value.trim();
+      const target_servings = Number(document.getElementById("menu-servings").value);
+      const res = await fetch(`${API_URL}/menus`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ title, target_servings })
+      });
+      if (res.ok) {
+        document.getElementById("menu-title").value = "";
+        document.getElementById("form-container").style.display = "none";
+        fetchStaffMenus();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setAlert("staff-error", data.detail || "Gagal menambah menu.");
+      }
+    });
+
+    window.addIngredient = async function(menuId) {
+      setAlert("staff-error", "");
+      const name = document.getElementById(`ing-name-${menuId}`).value.trim();
+      const quantity = Number(document.getElementById(`ing-qty-${menuId}`).value);
+      const unit = document.getElementById(`ing-unit-${menuId}`).value.trim();
+      if (!name || !quantity || !unit) return setAlert("staff-error", "Isi nama bahan, jumlah, dan satuan.");
+
+      const res = await fetch(`${API_URL}/menus/${menuId}/items`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ name, quantity, unit })
+      });
+      if (res.ok) fetchStaffMenus();
+    };
+
+    window.toggleItem = async function(menuId, itemId) {
+      const res = await fetch(`${API_URL}/menus/${menuId}/items/${itemId}/toggle`, {
+        method: "PATCH",
+        headers: { "Authorization": `Bearer ${getToken()}` }
+      });
+      if (res.ok) fetchStaffMenus();
+    };
+
+    window.updateStatus = async function(menuId, status) {
+      setAlert("staff-error", "");
+      const res = await fetch(`${API_URL}/menus/${menuId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setAlert("staff-error", data.detail || "Gagal mengubah status menu.");
+      }
+      fetchStaffMenus();
+    };
+
+    window.deleteMenu = async function(menuId) {
+      const res = await fetch(`${API_URL}/menus/${menuId}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${getToken()}` }
+      });
+      if (res.ok) fetchStaffMenus();
+    };
+
+    renderRoute();
+    setInterval(() => {
+      if (window.location.hash === "#staff" && getToken()) {
+        fetchStaffOrders();
+      } else if (window.location.hash !== "#staff") {
+        loadCustomerView();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
