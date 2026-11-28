@@ -1,9 +1,6 @@
 fastapi
 sqlalchemy
-pydantic
+pydantic[email]
 python-dotenv
-passlib[bcrypt]
+python-jose
 bcrypt==4.0.1
-PyJWT
-python-jose[cryptography]
-email-validator
