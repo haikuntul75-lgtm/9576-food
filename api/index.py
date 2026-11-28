@@ -1,22 +1,6 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import os
+import sys
 
-app = FastAPI()
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-@app.get("/")
-def home():
-    return {"status": "ok", "message": "API jalan"}
-
-
-@app.get("/api")
-def api_root():
-    return {"status": "ok", "message": "Endpoint /api jalan"}
+from main import app  # noqa: E402,F401
